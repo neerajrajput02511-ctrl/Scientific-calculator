@@ -34,6 +34,8 @@ https://neerajrajput02511-ctrl.github.io/Scientific-calculator/
 
 The workflow file `.github/workflows/deploy_pages.yml` copies `web/` into a Pages artifact and deploys it on every push to `main`.
 
+Pages status: ![Pages Deploy](https://github.com/neerajrajput02511-ctrl/Scientific-calculator/actions/workflows/deploy_pages.yml/badge.svg)
+
 
 Run tests
 
