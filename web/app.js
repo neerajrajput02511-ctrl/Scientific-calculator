@@ -5,81 +5,60 @@
   const historyPanel = document.getElementById('historyPanel');
   const historyList = document.getElementById('historyList');
 
-  let mode = 'RAD';
-  let ans = 0;
-  let memory = 0;
-  const history = [];
+  let pyodideReady = false;
+  let pyodide = null;
+  let pyCalc = null;
 
-  function toRadians(x){
-    if(mode === 'DEG') return x * Math.PI/180;
-    if(mode === 'GRAD') return x * Math.PI/200;
-    return x;
-  }
-  function fromRadians(x){
-    if(mode === 'DEG') return x * 180/Math.PI;
-    if(mode === 'GRAD') return x * 200/Math.PI;
-    return x;
+  async function loadPyodideAndPkg(){
+    resultEl.textContent = 'Loading Python runtime...';
+    pyodide = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.23.4/full/'});
+    // fetch and run the python calculator module
+    const resp = await fetch('py_calc.py');
+    const code = await resp.text();
+    pyodide.runPython(code);
+    // wrappers available: evaluate_expr, set_mode, get_mode, store_key, recall_key, get_history
+    pyCalc = {
+      evaluate: pyodide.globals.get('evaluate_expr'),
+      set_mode: pyodide.globals.get('set_mode'),
+      get_mode: pyodide.globals.get('get_mode'),
+      store_key: pyodide.globals.get('store_key'),
+      recall_key: pyodide.globals.get('recall_key'),
+      get_history: pyodide.globals.get('get_history'),
+    };
+    pyodideReady = true;
+    resultEl.textContent = 'Ready';
   }
 
-  const sandbox = {
-    sin: x => Math.sin(toRadians(x)),
-    cos: x => Math.cos(toRadians(x)),
-    tan: x => Math.tan(toRadians(x)),
-    asin: x => fromRadians(Math.asin(x)),
-    acos: x => fromRadians(Math.acos(x)),
-    atan: x => fromRadians(Math.atan(x)),
-    sqrt: Math.sqrt,
-    ln: Math.log,
-    log: (x,b=10)=>Math.log(x)/Math.log(b),
-    abs: Math.abs,
-    round: Math.round,
-    fact: n => { n = Math.floor(n); if(n<0) return NaN; let r=1; for(let i=2;i<=n;i++) r*=i; return r },
-    comb: (n,k)=>{n=Math.floor(n);k=Math.floor(k); if(k<0||k>n) return 0; let num=1,den=1; for(let i=1;i<=k;i++){num*=n-(k-i);den*=i} return num/den},
-    perm: (n,k)=>{n=Math.floor(n);k=Math.floor(k); if(k<0||k>n) return 0; let r=1; for(let i=0;i<k;i++) r*=(n-i); return r},
-    pi: Math.PI,
-    e: Math.E,
-    ans: ()=>ans,
-  };
-
-  function evaluateExpression(raw){
-    try{
-      let src = raw.replace(/\^/g,'**').replace(/%/g,'/100');
-      // replace standalone ans with sandbox.ans()
-      src = src.replace(/\bans\b/g,'ans()');
-      const fn = new Function('sandbox', `with(sandbox){ return (${src}); }`);
-      const value = fn(sandbox);
-      return value;
-    }catch(e){
-      return {error: e.message};
-    }
-  }
+  loadPyodideAndPkg();
 
   function renderHistory(){
     historyList.innerHTML = '';
-    for(let i=history.length-1;i>=0;i--){
-      const li = document.createElement('li');
-      li.textContent = `${history[i][0]} => ${history[i][1]}`;
-      historyList.appendChild(li);
-    }
+    const hist = pyodideReady ? pyodide.runPython('list(Calculator().history)') : [];
+    // we maintain local history from Python via calls below instead
   }
 
   document.querySelectorAll('.keypad .btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
+    btn.addEventListener('click', async ()=>{
       const v = btn.dataset.value;
       const action = btn.dataset.action;
       if(action==='mode'){
-        mode = mode==='RAD' ? 'DEG' : mode==='DEG' ? 'GRAD' : 'RAD';
-        modeEl.textContent = mode;
-        btn.textContent = mode;
+        if(!pyodideReady){ resultEl.textContent='Loading...'; return }
+        const current = pyCalc.get_mode();
+        const newMode = current === 'RAD' ? 'DEG' : current === 'DEG' ? 'GRAD' : 'RAD';
+        pyCalc.set_mode(newMode);
+        modeEl.textContent = newMode;
+        btn.textContent = newMode;
         return;
       }
       if(action==='eval'){
+        if(!pyodideReady){ resultEl.textContent='Loading...'; return }
         const raw = exprEl.value.trim();
-        const out = evaluateExpression(raw);
-        if(out && out.error){ resultEl.textContent = 'Error: '+out.error; return }
-        ans = out;
-        resultEl.textContent = String(out);
-        history.push([raw, out]);
+        try{
+          const val = pyCalc.evaluate(raw);
+          resultEl.textContent = String(val);
+        }catch(e){
+          resultEl.textContent = 'Error: ' + e;
+        }
         return;
       }
       if(action==='clear'){
@@ -89,10 +68,28 @@
         exprEl.value = exprEl.value.slice(0,-1); return;
       }
       if(action==='history'){
-        historyPanel.hidden=false; renderHistory(); return;
+        if(!pyodideReady){ resultEl.textContent='Loading...'; return }
+        const hist = pyCalc.get_history() || [];
+        historyList.innerHTML = '';
+        for(let i=hist.length-1;i>=0;i--){
+          const [e,v] = hist[i];
+          const li = document.createElement('li');
+          li.textContent = `${e} => ${v}`;
+          historyList.appendChild(li);
+        }
+        historyPanel.hidden=false;
+        return;
       }
-      if(action==='mstore'){ memory = ans; resultEl.textContent='M stored'; return; }
-      if(action==='mrecall'){ exprEl.value += String(memory); return; }
+      if(action==='mstore'){
+        if(!pyodideReady){ resultEl.textContent='Loading...'; return }
+        try{ pyCalc.store_key('M'); resultEl.textContent='M stored'; }catch(e){ resultEl.textContent='Error: '+e }
+        return;
+      }
+      if(action==='mrecall'){
+        if(!pyodideReady){ resultEl.textContent='Loading...'; return }
+        try{ const m = pyCalc.recall_key('M'); exprEl.value += String(m); }catch(e){ resultEl.textContent='Error: '+e }
+        return;
+      }
       if(v!==undefined){ exprEl.value += v; }
     });
   });
