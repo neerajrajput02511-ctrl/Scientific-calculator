@@ -26,6 +26,14 @@ Web UI
 - A colorful web frontend is available in `web/index.html` with `web/style.css` and `web/app.js`.
 - Open `web/index.html` in your browser to use the web calculator. It's a static client-side UI that supports modes (DEG/RAD/GRAD), history, memory, and common functions.
 
+GitHub Pages (Live link)
+
+If you push this repository to GitHub `main`, the site will be published automatically by the workflow at:
+
+https://neerajrajput02511-ctrl.github.io/Scientific-calculator/
+
+The workflow file `.github/workflows/deploy_pages.yml` copies `web/` into a Pages artifact and deploys it on every push to `main`.
+
 
 Run tests
 
