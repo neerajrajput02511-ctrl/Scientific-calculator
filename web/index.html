@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Scientific Calculator — Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>SciCalc Web</h1>
+      <p class="subtitle">Colorful Casio-like scientific calculator</p>
+    </header>
+
+    <section class="display">
+      <div id="mode" class="mode">RAD</div>
+      <input id="expr" class="expr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Enter expression"/>
+      <div id="result" class="result">0</div>
+    </section>
+
+    <section class="keypad">
+      <div class="row">
+        <button class="btn btn-accent" data-action="mode">DEG</button>
+        <button class="btn btn-accent" data-value="(">(</button>
+        <button class="btn btn-accent" data-value=")">)</button>
+        <button class="btn btn-func" data-value="^">^</button>
+        <button class="btn btn-op" data-value="/">÷</button>
+      </div>
+
+      <div class="row">
+        <button class="btn" data-value="7">7</button>
+        <button class="btn" data-value="8">8</button>
+        <button class="btn" data-value="9">9</button>
+        <button class="btn btn-func" data-value="sqrt(">√</button>
+        <button class="btn btn-op" data-value="*">×</button>
+      </div>
+
+      <div class="row">
+        <button class="btn" data-value="4">4</button>
+        <button class="btn" data-value="5">5</button>
+        <button class="btn" data-value="6">6</button>
+        <button class="btn btn-func" data-value="sin(">sin</button>
+        <button class="btn btn-op" data-value="-">−</button>
+      </div>
+
+      <div class="row">
+        <button class="btn" data-value="1">1</button>
+        <button class="btn" data-value="2">2</button>
+        <button class="btn" data-value="3">3</button>
+        <button class="btn btn-func" data-value="log(">log</button>
+        <button class="btn btn-op" data-value="+">+</button>
+      </div>
+
+      <div class="row">
+        <button class="btn" data-value="0">0</button>
+        <button class="btn" data-value=".">.</button>
+        <button class="btn btn-func" data-value="ans">ans</button>
+        <button class="btn btn-func" data-value="%">%</button>
+        <button class="btn btn-eval" data-action="eval">=</button>
+      </div>
+
+      <div class="row small-keys">
+        <button class="btn small" data-action="clear">C</button>
+        <button class="btn small" data-action="del">DEL</button>
+        <button class="btn small" data-action="history">History</button>
+        <button class="btn small" data-action="mstore">M+</button>
+        <button class="btn small" data-action="mrecall">MR</button>
+      </div>
+    </section>
+
+    <section class="history-panel" id="historyPanel" hidden>
+      <h3>History</h3>
+      <ul id="historyList"></ul>
+      <button id="closeHistory" class="btn small">Close</button>
+    </section>
+
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

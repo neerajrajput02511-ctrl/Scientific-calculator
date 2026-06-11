@@ -1,0 +1,33 @@
+:root{
+  --bg:#0f1724;
+  --panel:#0b1220;
+  --accent:#ff7aa2;
+  --accent-2:#7afcff;
+  --muted:#98a0b3;
+  --key-bg:#111827;
+  --op-bg:#1f2937;
+}
+*{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif}
+body{margin:0;background:linear-gradient(135deg,#081229 0%, #0f1b2a 100%);color:#e6eef8}
+.container{max-width:420px;margin:24px auto;padding:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.7)}
+header{padding:8px 12px}
+header h1{margin:0;font-size:20px;letter-spacing:0.6px}
+.subtitle{margin:4px 0 0;color:var(--muted);font-size:12px}
+.display{padding:12px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));margin:12px}
+#mode{float:left;padding:6px 8px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#041020;font-weight:700}
+.expr{width:100%;margin-top:8px;padding:12px;border-radius:8px;border:none;font-size:18px;background:transparent;color:#e6eef8}
+.expr:focus{outline:none}
+.result{margin-top:8px;font-size:20px;color:var(--accent-2);text-align:right}
+.keypad{padding:12px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.btn{flex:1;padding:12px;border-radius:8px;border:none;background:linear-gradient(180deg,var(--key-bg),#0b1220);color:#dbe9ff;font-weight:600;cursor:pointer;box-shadow:0 6px 14px rgba(2,6,23,0.6)}
+.btn:active{transform:translateY(1px)}
+.btn-accent{background:linear-gradient(90deg,var(--accent),#ffb3d1);color:#081022}
+.btn-func{background:linear-gradient(90deg,#5b7cff,#3fe3ff)}
+.btn-op{background:linear-gradient(90deg,#ffb06b,#ff8a65)}
+.btn-eval{background:linear-gradient(90deg,#7cffb3,#35d07b);color:#042016;font-size:20px}
+.small-keys .btn{flex:1;padding:8px;font-size:13px}
+.history-panel{margin:12px;padding:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.03));border-radius:8px}
+#historyList{max-height:180px;overflow:auto;padding-left:16px}
+
+@media (max-width:480px){.container{margin:10px;padding:12px}}
