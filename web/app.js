@@ -11,13 +11,20 @@
 
   async function loadPyodideAndPkg(){
     try{
-      resultEl.textContent = 'Loading Python runtime...';
+      resultEl.textContent = 'Loading Python (this may take a moment on mobile)...';
+      
+      // Determine base URL for fetching py_calc.py
+      const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+      const pyCalcUrl = baseUrl + 'py_calc.py';
+      
       pyodide = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.23.4/full/'});
+      
       // fetch and run the python calculator module
-      const resp = await fetch('py_calc.py');
-      if(!resp.ok) throw new Error(`Failed to fetch py_calc.py: ${resp.status} ${resp.statusText}`);
+      const resp = await fetch(pyCalcUrl);
+      if(!resp.ok) throw new Error(`Failed to fetch py_calc.py from ${pyCalcUrl}: ${resp.status} ${resp.statusText}`);
       const code = await resp.text();
       pyodide.runPython(code);
+      
       // wrappers available: evaluate_expr, set_mode, get_mode, store_key, recall_key, get_history
       pyCalc = {
         evaluate: pyodide.globals.get('evaluate_expr'),
@@ -30,10 +37,17 @@
       pyodideReady = true;
       resultEl.textContent = 'Ready';
     }catch(e){
-      resultEl.textContent = 'Error loading: ' + e.message;
+      resultEl.textContent = 'Error: ' + e.message + '. Try refreshing the page.';
       console.error('Load error:', e);
     }
   }
+
+  // Add timeout message for slow loads
+  setTimeout(() => {
+    if(!pyodideReady && resultEl.textContent.includes('Loading')) {
+      resultEl.textContent = 'Still loading... (slow connection?)';
+    }
+  }, 10000);
 
   loadPyodideAndPkg();
 
