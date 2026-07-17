@@ -10,23 +10,29 @@
   let pyCalc = null;
 
   async function loadPyodideAndPkg(){
-    resultEl.textContent = 'Loading Python runtime...';
-    pyodide = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.23.4/full/'});
-    // fetch and run the python calculator module
-    const resp = await fetch('py_calc.py');
-    const code = await resp.text();
-    pyodide.runPython(code);
-    // wrappers available: evaluate_expr, set_mode, get_mode, store_key, recall_key, get_history
-    pyCalc = {
-      evaluate: pyodide.globals.get('evaluate_expr'),
-      set_mode: pyodide.globals.get('set_mode'),
-      get_mode: pyodide.globals.get('get_mode'),
-      store_key: pyodide.globals.get('store_key'),
-      recall_key: pyodide.globals.get('recall_key'),
-      get_history: pyodide.globals.get('get_history'),
-    };
-    pyodideReady = true;
-    resultEl.textContent = 'Ready';
+    try{
+      resultEl.textContent = 'Loading Python runtime...';
+      pyodide = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.23.4/full/'});
+      // fetch and run the python calculator module
+      const resp = await fetch('py_calc.py');
+      if(!resp.ok) throw new Error(`Failed to fetch py_calc.py: ${resp.status} ${resp.statusText}`);
+      const code = await resp.text();
+      pyodide.runPython(code);
+      // wrappers available: evaluate_expr, set_mode, get_mode, store_key, recall_key, get_history
+      pyCalc = {
+        evaluate: pyodide.globals.get('evaluate_expr'),
+        set_mode: pyodide.globals.get('set_mode'),
+        get_mode: pyodide.globals.get('get_mode'),
+        store_key: pyodide.globals.get('store_key'),
+        recall_key: pyodide.globals.get('recall_key'),
+        get_history: pyodide.globals.get('get_history'),
+      };
+      pyodideReady = true;
+      resultEl.textContent = 'Ready';
+    }catch(e){
+      resultEl.textContent = 'Error loading: ' + e.message;
+      console.error('Load error:', e);
+    }
   }
 
   loadPyodideAndPkg();

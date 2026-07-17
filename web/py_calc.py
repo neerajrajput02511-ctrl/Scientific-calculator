@@ -113,6 +113,7 @@ class Calculator:
         self.last = 0.0
         self.mode = 'RAD'
         self.memory = {}
+        self.history = []
 
     def set_mode(self, m):
         if m not in ('RAD', 'DEG', 'GRAD'):
@@ -122,6 +123,7 @@ class Calculator:
     def evaluate(self, expr):
         val = eval_expr(expr, mode=self.mode, extra={'ans': self.last, **self.memory})
         self.last = val
+        self.history.append((expr, val))
         return val
 
     def store(self, key):
