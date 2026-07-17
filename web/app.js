@@ -8,6 +8,40 @@
   let pyodideReady = false;
   let pyodide = null;
   let pyCalc = null;
+  let localHistory = [];
+
+  // Load history from localStorage
+  function loadHistoryFromStorage() {
+    try {
+      const stored = localStorage.getItem('calcHistory');
+      localHistory = stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      localHistory = [];
+    }
+  }
+
+  // Save history to localStorage (keep last 10)
+  function saveHistoryToStorage() {
+    try {
+      // Keep only last 10 items
+      const recent = localHistory.slice(-10);
+      localStorage.setItem('calcHistory', JSON.stringify(recent));
+    } catch (e) {
+      console.error('Failed to save history:', e);
+    }
+  }
+
+  // Add calculation to history
+  function addToHistory(expr, result) {
+    localHistory.push([expr, result]);
+    // Keep only last 10
+    if (localHistory.length > 10) {
+      localHistory = localHistory.slice(-10);
+    }
+    saveHistoryToStorage();
+  }
+
+  loadHistoryFromStorage();
 
   async function loadPyodideAndPkg(){
     try{
@@ -73,9 +107,11 @@
       if(action==='eval'){
         if(!pyodideReady){ resultEl.textContent='Loading...'; return }
         const raw = exprEl.value.trim();
+        if(!raw) return;
         try{
           const val = pyCalc.evaluate(raw);
           resultEl.textContent = String(val);
+          addToHistory(raw, val);
         }catch(e){
           resultEl.textContent = 'Error: ' + e;
         }
@@ -88,14 +124,28 @@
         exprEl.value = exprEl.value.slice(0,-1); return;
       }
       if(action==='history'){
-        if(!pyodideReady){ resultEl.textContent='Loading...'; return }
-        const hist = pyCalc.get_history() || [];
         historyList.innerHTML = '';
-        for(let i=hist.length-1;i>=0;i--){
-          const [e,v] = hist[i];
+        if(localHistory.length === 0) {
           const li = document.createElement('li');
-          li.textContent = `${e} => ${v}`;
+          li.textContent = 'No history yet';
+          li.style.opacity = '0.6';
           historyList.appendChild(li);
+        } else {
+          // Display in reverse order (newest first)
+          for(let i=localHistory.length-1; i>=0; i--){
+            const [e, v] = localHistory[i];
+            const li = document.createElement('li');
+            li.textContent = `${e} = ${v}`;
+            li.style.cursor = 'pointer';
+            li.addEventListener('click', () => {
+              exprEl.value = e;
+              historyPanel.hidden = true;
+              exprEl.focus();
+            });
+            li.addEventListener('mouseover', () => li.style.opacity = '0.7');
+            li.addEventListener('mouseout', () => li.style.opacity = '1');
+            historyList.appendChild(li);
+          }
         }
         historyPanel.hidden=false;
         return;
